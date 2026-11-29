@@ -1,6 +1,6 @@
 {
   "name": "oh",
-  "version": "3.5.0",
+  "version": "4.0.0",
   "description": "Sherman's personal rules for Claude Code and Codex: mise first, sealed secrets through waxseal (with a guard hook), a production guard hook, a process and secrets guard hook, messages that leave, no silent failures; skills for mise, waxseal, Dockerfiles and Phoenix release migrations.",
   "author": {
     "name": "Sherman Boyd",
