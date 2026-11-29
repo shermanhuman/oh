@@ -3,44 +3,38 @@
 My personal Claude Code and Codex plugins: the working agreements I want in every session, plus the stack and API knowledge for the projects I work on.
 
 > [!NOTE]
-> This is not a general-purpose library. The plugins are specific to my stack (Phoenix, Telnyx, Tekmetric, …) and my way of shipping. What _is_ useful is the shape: a personal plugin that fills in the choices a generic methodology like [Compound V](https://github.com/shermanhuman/compound-v) leaves open, and per-project plugins that only switch on where they apply.
+> This is not a general-purpose library. The plugins are specific to my machines and stack (Phoenix, Telnyx, Tekmetric, …). What _is_ useful is the shape: a personal plugin for one person's machine-level rules, and per-project plugins that only switch on where they apply. How the factory plans, reviews and ships lives in the `sugarhouse` plugin, not here.
 
-Named after [Sadaharu Oh](https://en.wikipedia.org/wiki/Sadaharu_Oh) — the greatest home run hitter in professional baseball history. 868 career home runs across 22 seasons with the Yomiuri Giants. If Compound V gives your agent superpowers, Oh is the discipline and consistency that turns raw power into a record-breaking career. 王貞治.
+Named after [Sadaharu Oh](https://en.wikipedia.org/wiki/Sadaharu_Oh) — the greatest home run hitter in professional baseball history. 868 career home runs across 22 seasons with the Yomiuri Giants. Oh is the discipline and consistency that turns raw power into a record-breaking career. 王貞治.
 
 ## Plugins
 
 | Plugin | What it holds | Where it's on |
 |---|---|---|
-| `oh` | The always-on working agreements below, and the skills `pull-requests` (this machine's specifics behind compound-v's procedure), `release`, `mise`, `waxseal` and `dockerfile`. The factory's rules (goals, the board, keep-going, rough edges) moved to the `sugarhouse` plugin, which ships with each Sugarhouse release (`sugar install-plugin`) | everywhere |
+| `oh` | The always-on personal rules below, and the skills `mise`, `waxseal`, `dockerfile` and `phoenix-migrations`. The factory's rules (goals, the board, plans, reviews, pull requests, releases, rough edges) are in the `sugarhouse` plugin, which ships with each Sugarhouse release (`sugar install-plugin`) | everywhere |
 | `oh-phoenix` | `phoenix` (LiveView, Ecto, migrations, architecture and testing references), `daisyui` | Elixir repositories |
 | `oh-tekmetric` | `tekmetric-api` with the full endpoint catalog | repositories that sync Tekmetric |
 | `oh-telnyx` | `telnyx-call-control` | voice/SMS repositories |
 | `oh-postmark` | `postmark-api` | repositories that send email |
 | `oh-groq` | `groq-api` (Whisper transcription) | repositories that transcribe |
 
-## How I work on top of Compound V
+## My rules
 
-Compound V's [workflow](https://github.com/shermanhuman/compound-v#the-workflow) is the frame: pick, plan, review the plan, interrogate, build in a worktree, run the review loop, merge, file follow-ups. Oh adds my choices and the reasons for them:
+The factory's process (goals, plans, reviews, pull requests, releases, the board) is the `sugarhouse` plugin's. Oh holds what's mine and this machine's:
 
 - **Mise first.** Every tool comes from mise, and runs through `mise exec` when the shell isn't activated, so nothing gets installed twice in different ways.
-- **`main` is released, `rc` is the candidate.** In a repository Sugarhouse has set up, agents open PRs into `rc`, test them locally first, keep them drafts until the last review round is clean and they're up to date and green, then squash-merge them there themselves. `sugar release` cuts a release PR into `main`; I merge it, and Sugarhouse tags, builds and installs it. A hotfix's fixes branch from `hotfix` and go into it. Elsewhere a PR goes into the default branch and I merge it, except breakdown-infra PRs that change only `envs/staging/`, which agents merge (a release with a destructive migration is mine to stage).
-- **Worktrees, always.** My main checkouts run dev servers and sometimes hold another session's branch.
-- **Watch your own PRs.** After every push, the agent watches CI and mergeability, because I kept being the one who found the red check or the conflict.
-- **One version bump per release.** Where Sugarhouse has set a repository up, a plugin gets one bump PR into `rc` before the cut, and other repositories take their version from the release. Elsewhere every PR bumps, last, and re-applies it when the base moves, because two PRs that set the same version line merge cleanly and then fail CI.
 - **Sealed secrets only through waxseal**, one visible command per call, with a guard hook that refuses `kubeseal`, `gcloud secrets` changes and value reads, and Secret Manager URLs (details in the `oh:waxseal` skill and the hook text).
-- **A production guard instead of a sandbox.** I run Claude Code with `--dangerously-skip-permissions` so it never stops to ask while coding. GitHub's rulesets decide who merges and pushes where (on repositories Sugarhouse has set up, agents squash-merge into `rc` and `hotfix`, and only I merge into `main`). A guard hook asks me before irreversible production actions (deletes, drains and scale-to-zero on a non-local cluster, `helm uninstall`, destructive SQL on a remote database). Deleting cloud resources outside a cluster waits for me too, by rule only. The release routine (a GitOps repository's stage and promote PRs, or restarts, Argo refreshes, migration Jobs and deploy scripts) goes ahead without asking, except a destructive change inside it, which waits for me.
-- **Reviewers:** Fable at high effort for rounds that review the whole diff and a plan's first review (Opus high when Fable is capped), Opus high for follow-ups and plan re-reviews, and Astra high through `codex exec` as the second voice, which reviews the full diff at round 2 and follows up every fix after it (with a stand-in at round 1's model when it's unavailable).
-- **`/next` without the prefix.** A one-line personal skill at `~/.claude/skills/next/SKILL.md` ("Use the `compound-v:next` skill with: $ARGUMENTS") lets me type `/next` instead of `/compound-v:next` in Claude Code. A plugin can't add a bare command, so it lives only on my machine; in Codex it's still `$compound-v:next`.
+- **A production guard instead of a sandbox.** I run Claude Code with `--dangerously-skip-permissions` so it never stops to ask while coding. A guard hook asks me before irreversible production actions (deletes, drains and scale-to-zero on a non-local cluster, `helm uninstall`, destructive SQL on a remote database). Deleting cloud resources outside a cluster waits for me too, by rule only. A routine release goes ahead without asking, except a destructive change inside it, which waits for me.
+- **Messages that leave** own our error briefly, without internal mechanics or security posture.
+- **Processes:** kill one process by PID; never print a secrets file.
 
 ## Install
 
-The plugins are listed in this repository's own marketplace, `mapleset` (the repository is private, so installing needs read access: with the `shermanhuman/oh` form, an SSH key GitHub accepts, or else `gh auth login` plus `gh auth setup-git` for HTTPS). `oh` builds on Compound V, so install that too.
+The plugins are listed in this repository's own marketplace, `mapleset` (the repository is public). The factory's rules come from the `sugarhouse` plugin, which `sugar install-plugin` installs.
 
 Claude Code:
 
 ```bash
-claude plugin marketplace add shermanhuman/compound-v
-claude plugin install compound-v@compound-v
 claude plugin marketplace add shermanhuman/oh
 claude plugin install oh@mapleset
 claude plugin install oh-phoenix@mapleset
@@ -49,31 +43,27 @@ claude plugin install oh-phoenix@mapleset
 Codex:
 
 ```bash
-codex plugin marketplace add shermanhuman/compound-v
-codex plugin add compound-v@compound-v
 codex plugin marketplace add shermanhuman/oh
 codex plugin add oh@mapleset
 codex plugin add oh-phoenix@mapleset
 ```
 
-Moving from the old `@compound-v` installs: uninstall each one (`claude plugin uninstall oh@compound-v`, `codex plugin remove oh@compound-v`, and the same for any `oh-*`) before installing `@mapleset`, so a plugin isn't loaded twice. Repositories that enable `oh-*@compound-v` in a committed `.claude/settings.json` or `.codex/config.toml` (breakdown-admin, breakdown-rosearch, breakdown-sales, breakdown-sites, supportcannon) switch to `oh-*@mapleset` and declare the `mapleset` marketplace before Compound V stops listing the oh plugins.
-
-Install the other `oh-*` plugins the same way. Start a new Claude Code session (or run `/reload-plugins`). In Codex, open `/hooks` and trust oh's four hooks (the session-start rules and the waxseal, production, and process and secrets guards) and Compound V's, again after every update, since Codex ties trust to every file in the plugin, and when the plugin's ID changes. Trust is per hook definition, so an update that changes `hooks.json` asks again. To update: in Claude Code, `claude plugin marketplace update mapleset` and `claude plugin update oh@mapleset`; in Codex, `codex plugin marketplace upgrade mapleset` and `codex plugin add oh@mapleset`.
+Install the other `oh-*` plugins the same way. Start a new Claude Code session (or run `/reload-plugins`). In Codex, open `/hooks` and trust oh's four hooks (the session-start rules and the waxseal, production, and process and secrets guards), again after every update, since Codex ties trust to every file in the plugin, and when the plugin's ID changes. Trust is per hook definition, so an update that changes `hooks.json` asks again. To update: in Claude Code, `claude plugin marketplace update mapleset` and `claude plugin update oh@mapleset`; in Codex, `codex plugin marketplace upgrade mapleset` and `codex plugin add oh@mapleset`.
 
 ## Stack and API plugins per repository
 
-The `oh-*` plugins are installed once at user scope, switched off in user settings and switched on in each repository that needs them, as [Compound V describes](https://github.com/shermanhuman/compound-v#switching-a-plugin-on-per-repository). Codex reads a repository's `.codex/config.toml` only once that project path is trusted: trust each main checkout once, and its worktrees follow.
+The `oh-*` plugins are installed once at user scope, switched off in user settings and switched on in each repository that needs them, by setting `"oh-phoenix@mapleset": false` (and so on) under `enabledPlugins` in `~/.claude/settings.json`, and `true` in the repository's committed `.claude/settings.json`; in Codex, `enabled = false` in `~/.codex/config.toml` and `enabled = true` in the repository's `.codex/config.toml`. Codex reads a repository's `.codex/config.toml` only once that project path is trusted: trust each main checkout once, and its worktrees follow.
 
 ## Gotchas
 
 - **The process and secrets guard reads shell commands only.** It doesn't see the Read tool, interpreter code, commands run on another machine over ssh, a file reached through `cd dir && cat name` when only the directory marks it secret, globs (`cat .env*`), text inside a double-quoted `"$(…)"`, a script written by heredoc and then run, PIDs passed through a file (`ps … | grep … > pids; for p in $(cat pids); do kill $p; done`), lookups in process substitution (`done < <(pgrep …)`) or in a `{ …; }` group piped to `xargs kill`. The always-on rule covers those.
-- **Astra can't post.** It runs `codex exec -s read-only`, so it can't post comments or call MCP tools. Post its report yourself, unchanged, under an "Astra high (Codex)" header.
-- **`codex exec` skips hooks you haven't trusted**, and Astra runs don't use `--dangerously-bypass-hook-trust`, so review briefs carry the rules they need.
 - **Codex's question tool works in Plan mode only by default.** To allow it in Default mode, run `codex features enable default_mode_request_user_input` (still marked under development in Codex 0.162.1).
 - **The guards are backstops, not sandboxes.** They check only what a shell would execute, fail open on input they can't handle, and need `python3`.
 - **The production guard can't see everything.** A port-forwarded production database looks like localhost, one named by a `pg_service.conf` entry isn't resolved, commands inside a double-quoted command substitution (`"$(...)"` or backticks) aren't read, and neither is a heredoc inside a quoted command string (`ssh vm 'psql <<EOF …'`); a kube context or database host named only in a variable set outside the command is treated as production and asks; interpreter code isn't read. The always-on rule covers those.
 - **Codex can't ask from a hook.** It logs an `ask` as a failed hook and runs the command, so in Codex the production guard refuses the cases it would ask about in Claude Code, and the agent hands you the command.
 - **After `codex plugin add oh-<name>@mapleset`**, that plugin's `enabled = true` comes back in `~/.codex/config.toml`. Switch it off again for your user.
+- **Stale Codex entries.** `codex plugin list` hides a plugin its marketplace no longer lists, while its `[plugins."<plugin>@<marketplace>"]` table in `~/.codex/config.toml` can stay `enabled = true` and keep loading it (an old copy then runs its hooks twice). List the tables with `grep -A1 '^\[plugins\.' ~/.codex/config.toml`: any not `enabled = false` that `codex plugin list` doesn't show is stale; remove it with `codex plugin remove`.
+- **After re-trusting oh's hooks in Codex**, check that a new Codex session's log carries oh's always-on text and that each guard catches one harmless test command (`pkill -f no-such-test`, `kubeseal --version`, `kubectl --context no-such-context delete ns no-such-test`, which asks).
 - **Cloud sessions load no plugins**, so each repository's `AGENTS.md` repeats how to merge and version there (rewritten for `rc` as Sugarhouse sets each repository up).
 - **Any `mise exec` in a worktree with an untrusted `mise.toml` fails**, including `mise exec -- gh pr checks --watch`. Run `mise trust <worktree>/mise.toml` first, or run it from a directory without one.
 

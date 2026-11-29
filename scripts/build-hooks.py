@@ -11,6 +11,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUDGET = 9_500
+# oh is the owner's personal rules only; the factory's process is the sugarhouse
+# plugin's. Its always-on text stays short (plan retire-cv-160, step 4).
+WORDS = {"oh": 550}
 
 
 def render(source: pathlib.Path) -> str:
@@ -34,6 +37,10 @@ if __name__ == "__main__":
         print(f"{source.relative_to(ROOT)}: {size} of {BUDGET} (characters or UTF-8 bytes, whichever is larger)")
         if size > BUDGET:
             over.append(f"{source.relative_to(ROOT)} ({size})")
+        words = len(text.split())
+        cap = WORDS.get(source.parent.parent.name)
+        if cap and words > cap:
+            over.append(f"{source.relative_to(ROOT)} ({words} words, over {cap})")
         if check:
             actual = target.read_text(encoding="utf-8") if target.exists() else ""
             if actual != expected:
@@ -42,7 +49,7 @@ if __name__ == "__main__":
             target.write_text(expected, encoding="utf-8")
             print(f"wrote {target.relative_to(ROOT)}")
     if over:
-        sys.exit(f"over the {BUDGET}-character session-start budget: " + ", ".join(over))
+        sys.exit(f"over the session-start budget ({BUDGET} characters, or the plugin's word cap): " + ", ".join(over))
     if stale:
         sys.exit("stale, run python3 scripts/build-hooks.py: " + ", ".join(stale))
     if check:

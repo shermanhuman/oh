@@ -1,10 +1,15 @@
+---
+name: phoenix-migrations
+description: The migration procedure for a Phoenix app released by hand on Kubernetes (not through a GitOps repository) — read pending migrations first, wait for a yes on a destructive one, run the Job pinned to the release's image, then restart. Use before any such release's migrations run, including a release with no migrations of its own.
+---
+
 # Phoenix release migrations (Kubernetes)
 
 Contents: [When it applies](#when-it-applies) · [Procedure](#procedure) · [Where it runs](#where-it-runs)
 
 ## When it applies
 
-When the app uses database migrations, every release runs the repository's migration procedure before the app restarts. That includes a release with no migrations of its own: it confirms the schema is current and pins the restart to the migrated image. Include the procedure in the handoff. Follow the repository's README where it differs. It doesn't apply where a GitOps repository deploys the app and runs its migrations in the sync or the app's containers (breakdown-infra): there, follow `SKILL.md`'s *GitOps repositories*.
+When the app uses database migrations, every release runs the repository's migration procedure before the app restarts. That includes a release with no migrations of its own: it confirms the schema is current and pins the restart to the migrated image. Include the procedure in the handoff. Follow the repository's README where it differs. It doesn't apply where a GitOps repository deploys the app and runs its migrations in the sync or the app's containers (breakdown-infra): there, follow `sugarhouse:release`.
 
 ## Procedure
 
