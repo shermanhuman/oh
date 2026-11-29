@@ -17,7 +17,7 @@ mise exec -- <command> [args...]
 
 This is the single most common agent mistake. Always try `mise exec --` before concluding a tool is missing.
 
-In a new git worktree, mise refuses to start until that worktree's `mise.toml` is trusted: run `mise trust <worktree>/mise.toml` once, or run the command from outside the worktree.
+In a git worktree whose `mise.toml` isn't trusted yet, mise refuses to start: run `mise trust <worktree>/mise.toml` once, or run the command from outside the worktree.
 
 ## Common commands
 

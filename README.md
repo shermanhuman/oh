@@ -30,7 +30,7 @@ The factory's process (goals, plans, reviews, pull requests, releases, the board
 
 ## Install
 
-The plugins are listed in this repository's own marketplace, `mapleset` (the repository is private, so installing needs read access: with the `shermanhuman/oh` form, an SSH key GitHub accepts, or else `gh auth login` plus `gh auth setup-git` for HTTPS). The factory's rules come from the `sugarhouse` plugin, which `sugar install-plugin` installs.
+The plugins are listed in this repository's own marketplace, `mapleset` (the repository is public). The factory's rules come from the `sugarhouse` plugin, which `sugar install-plugin` installs.
 
 Claude Code:
 
@@ -57,8 +57,6 @@ The `oh-*` plugins are installed once at user scope, switched off in user settin
 ## Gotchas
 
 - **The process and secrets guard reads shell commands only.** It doesn't see the Read tool, interpreter code, commands run on another machine over ssh, a file reached through `cd dir && cat name` when only the directory marks it secret, globs (`cat .env*`), text inside a double-quoted `"$(…)"`, a script written by heredoc and then run, PIDs passed through a file (`ps … | grep … > pids; for p in $(cat pids); do kill $p; done`), lookups in process substitution (`done < <(pgrep …)`) or in a `{ …; }` group piped to `xargs kill`. The always-on rule covers those.
-- **Astra can't post.** It runs `codex exec -s read-only`, so it can't post comments or call MCP tools. Post its report yourself, unchanged, under an "Astra high (Codex)" header.
-- **`codex exec` skips hooks you haven't trusted**, and Astra runs don't use `--dangerously-bypass-hook-trust`, so review briefs carry the rules they need.
 - **Codex's question tool works in Plan mode only by default.** To allow it in Default mode, run `codex features enable default_mode_request_user_input` (still marked under development in Codex 0.162.1).
 - **The guards are backstops, not sandboxes.** They check only what a shell would execute, fail open on input they can't handle, and need `python3`.
 - **The production guard can't see everything.** A port-forwarded production database looks like localhost, one named by a `pg_service.conf` entry isn't resolved, commands inside a double-quoted command substitution (`"$(...)"` or backticks) aren't read, and neither is a heredoc inside a quoted command string (`ssh vm 'psql <<EOF …'`); a kube context or database host named only in a variable set outside the command is treated as production and asks; interpreter code isn't read. The always-on rule covers those.
