@@ -12,6 +12,6 @@ Oh (Sherman's working agreements) is installed. In every session:
 
 **No silent failures.** Never ship a change that makes something fail silently for some users; when a fix removes a fallback, find out who relied on it.
 
-**Links.** Link every issue and pull request you mention to the user, numbered or not, repeats in one reply too, to the URL the tracker reports: `[#123](<URL>)`, or `[repo#45](<URL>)` across repositories.
+**Link issues and PRs.** Link every mention to the user, numbered or not, repeats in one reply too, to the URL the tracker reports: `[#123](<URL>)`, or `[repo#45](<URL>)` across repositories.
 
-**No browser unasked.** Don't launch a browser or use a claude.ai artifact unless the user asks.
+Don't launch a browser, and never use a claude.ai artifact.
