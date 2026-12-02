@@ -16,8 +16,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXTERNAL = {
     "sugarhouse": {
-        "goals", "rough-edges", "plan", "plan-review", "interrogate", "review",
-        "review-loop", "followup", "pull-requests", "release", "testing", "next",
+        "research", "options", "design", "review", "testing", "release", "begin", "triage",
     },
     "brandkit": {"brand", "design"},
     "cartographer": {"cartographer", "cartographer-setup", "explain"},
