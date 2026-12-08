@@ -77,7 +77,7 @@ run = "npm run dev"
 ## Decision tree: "I need to interact with X"
 
 1. **Is there an MCP server for it?** Check connected MCP servers (e.g., `kubernetes-mcp-server` for k8s, `argocd-mcp` for Argo CD, `postgres-mcp` for databases)
-2. **Yes →** For non-GitHub operations, choose case by case between the MCP server and the CLI, by which covers the operation better. For GitHub, use `mise exec -- gh` (the Sugarhouse App on this machine; `sugar gh --as-owner` only with the user's permission).
+2. **Yes →** For non-GitHub operations, choose case by case between the MCP server and the CLI, by which covers the operation better. GitHub is the exception: `gh` and git's commands that reach GitHub only with the user's direct permission (the always-on rule *GitHub*), then `mise exec -- gh`; in a Sugarhouse session, `sugar push`, `sugar fetch`, `sugar pr` and `sugar issue` instead.
 3. **No →** Run `mise which <tool>` — is the CLI mise-managed?
 4. **Yes →** Run with `mise exec -- <tool> [args]`
 5. **Not installed →** Inspect project pins, then `mise install` for configured tools or `mise use <tool>@<version>` for a needed project tool. Use `--global` for an intended user-wide installation, not a default fix for a missing local command.
